@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Advanced Microservices Architecture in Laravel — 50-Slide Interactive Presentation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          animation: {
+            'blob-slow': 'blob 18s infinite alternate ease-in-out',
+            'blob-medium': 'blob 13s infinite alternate-reverse ease-in-out',
+            'blob-fast': 'blob 9s infinite alternate ease-in-out',
+            'gradient-x': 'gradientX 8s ease infinite',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1) rotate(0deg)' },
+              '33%': { transform: 'translate(40px, -60px) scale(1.15) rotate(120deg)' },
+              '66%': { transform: 'translate(-35px, 35px) scale(0.9) rotate(240deg)' },
+              '100%': { transform: 'translate(15px, -15px) scale(1.05) rotate(360deg)' },
+            },
+            gradientX: {
+              '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+              '50%': { 'background-size': '200% 200%', 'background-position': 'right center' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: 0.75, transform: 'scale(1)' },
+              '50%': { opacity: 1, transform: 'scale(1.02)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      background-color: #070913;
+      color: #f8fafc;
+    }
+
+    /* Animated Mesh Gradient Canvas Layer */
+    .mesh-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, #0d1226 0%, #05070e 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.45;
+      mix-blend-mode: screen;
+      transition: background 1.2s ease;
+    }
+
+    /* Subtle animated grid overlay */
+    .tech-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(ellipse at center, black 45%, transparent 90%);
+    }
+
+    /* Slide enter & stagger animations */
+    @keyframes slideCardIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes bulletSlideIn {
+      0% { opacity: 0; transform: translateX(-14px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    .slide-animate {
+      animation: slideCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .bullet-item {
+      opacity: 0;
+      animation: bulletSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 8px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.6); }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .code-panel {
+      background: rgba(6, 10, 22, 0.88);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      box-shadow: inset 0 2px 15px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-200 flex flex-col min-h-screen">
+
+  <!-- Dynamic Colorful Animated Background -->
+  <div class="mesh-bg" aria-hidden="true">
+    <div id="orb-1" class="orb w-[26rem] h-[26rem] sm:w-[38rem] sm:h-[38rem] -top-24 -left-24 bg-rose-600 animate-blob-slow"></div>
+    <div id="orb-2" class="orb w-[24rem] h-[24rem] sm:w-[34rem] sm:h-[34rem] top-1/3 -right-24 bg-indigo-600 animate-blob-medium"></div>
+    <div id="orb-3" class="orb w-[22rem] h-[22rem] sm:w-[32rem] sm:h-[32rem] -bottom-24 left-1/4 bg-cyan-500 animate-blob-fast"></div>
+    <canvas id="particle-canvas" class="absolute inset-0 w-full h-full opacity-55"></canvas>
+  </div>
+  <div class="tech-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation & Live Presentation Telemetry Bar -->
+  <header class="relative z-20 w-full px-3 sm:px-6 pt-3 sm:pt-4">
+    <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      
+      <!-- Brand / Slide Counter -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button id="btn-grid" title="All Slides (G)" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-rose-500 via-fuchsia-500 to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-fuchsia-500/25 hover:brightness-110 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span id="slide-counter-badge">00 / 50</span>
+        </button>
+        <div class="hidden md:flex flex-col">
+          <span class="text-xs font-semibold tracking-wider uppercase text-slate-400">Laravel 13 • PHP 8.3–8.5</span>
+          <span id="chapter-label" class="text-xs font-medium text-fuchsia-300 truncate max-w-[260px]">Welcome & Presentation Overview</span>
+        </div>
+      </div>
+
+      <!-- Timers (72s Slide Countdown + 60m Session Elapsed) -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Slide 72s Countdown -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-white/10" title="Slide Pacing Countdown (72s per slide)">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping" id="timer-dot"></span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 hidden sm:inline">Slide</span>
+          <span id="slide-timer-display" class="font-mono text-xs sm:text-sm font-bold text-emerald-300">01:12</span>
+        </div>
+
+        <!-- Total Session Elapsed -->
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-white/10" title="Total Session Elapsed (60:00 target)">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Session</span>
+          <span id="session-timer-display" class="font-mono text-xs sm:text-sm font-semibold text-cyan-300">00:00 / 60:00</span>
+        </div>
+
+        <!-- Play / Pause Timer Button -->
+        <button id="btn-timer-toggle" title="Start / Pause Timer (Space)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/10 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg id="icon-play" class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icon-pause" class="w-4 h-4 text-amber-400 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <span id="timer-btn-text" class="hidden lg:inline">Start</span>
+        </button>
+
+        <!-- Speaker Notes Toggle -->
+        <button id="btn-notes" title="Toggle Speaker Notes (N)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-white/10 active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5M5 4h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+          <span class="hidden md:inline">Notes</span>
+        </button>
+
+        <!-- Fullscreen Toggle -->
+        <button id="btn-fullscreen" title="Toggle Fullscreen (F)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-cyan-300 border border-white/10 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Animated Rainbow Progress Bar -->
+    <div class="max-w-7xl mx-auto mt-2 px-1">
+      <div class="w-full h-1.5 bg-slate-800/80 rounded-full overflow-hidden backdrop-blur">
+        <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-rose-500 via-amber-400 via-emerald-400 via-cyan-400 to-fuchsia-500 animate-gradient-x transition-all duration-500 ease-out" style="width: 2%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Slide Stage (Touch Swipe & Keyboard Navigable) -->
+  <main id="slide-stage" class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col justify-center">
+    <div id="slide-card" class="glass-panel rounded-3xl p-5 sm:p-8 lg:p-10 w-full flex flex-col justify-between min-h-[64vh] sm:min-h-[68vh] relative overflow-hidden">
+      
+      <!-- Top Decorative Accent Glow inside card -->
+      <div id="card-accent-bar" class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-rose-500 via-fuchsia-500 to-cyan-400 animate-gradient-x"></div>
+
+      <!-- Slide Header -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+          <span id="slide-category-pill" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold tracking-widest uppercase bg-gradient-to-r from-rose-500/20 to-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+            <span id="slide-category-text">OPENING</span>
+          </span>
+          <span class="text-xs font-mono text-slate-400 bg-white/5 px-3 py-1 rounded-full border border-white/10">
+            Target: 1 min 12 sec
+          </span>
+        </div>
+
+        <!-- Dedicated Welcome Page Hero View (Visible on Slide 00) -->
+        <div id="welcome-cover-view" class="my-4 sm:my-6 p-6 sm:p-10 lg:p-12 rounded-3xl bg-gradient-to-br from-white/15 via-cyan-400/10 to-fuchsia-400/15 border border-white/25 shadow-2xl flex flex-col justify-between gap-8">
+          <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-cyan-100">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              Welcome • Senior Backend Engineering Session
+            </div>
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.12] drop-shadow-sm">
+              Advanced Microservices Architecture in Laravel
+            </h1>
+            <p class="text-base sm:text-xl text-slate-100/90 max-w-3xl font-normal leading-relaxed">
+              High-Level Design, Domain-Driven Boundaries, Dependency Injection, Repository Patterns, Asynchronous Messaging, and Production Resilience (Laravel 13 • PHP 8.3–8.5).
+            </p>
+          </div>
+
+          <div class="pt-6 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/15 border border-white/30 backdrop-blur-md shadow-lg">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-white via-cyan-100 to-fuchsia-200 text-slate-900 font-extrabold text-base sm:text-lg flex items-center justify-center shadow-md shrink-0 overflow-hidden ring-2 ring-white/40">
+                <img
+                  src="https://media.licdn.com/dms/image/v2/D5603AQHmv0bbegHQFw/profile-displayphoto-crop_800_800/B56aE42p0NHEAI-/0/1791955213949?e=1797465600&v=beta&t=dkQfWRpUmyg6PE7vqoGIJdPztq_9kZMH7H4dkTd-Blk"
+                  alt="Onella Natalie"
+                  class="w-full h-full object-cover"
+                  onerror="this.onerror=null; this.parentElement.textContent='ON';"
+                />
+              </div>
+              <div>
+                <div class="text-lg sm:text-2xl font-extrabold text-white tracking-tight">
+                  Onella Natalie
+                </div>
+                <div class="text-sm sm:text-base font-semibold text-cyan-100 tracking-wide">
+                  Software Engineer
+                </div>
+              </div>
+            </div>
+
+            <button id="btn-start-presentation" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-white via-cyan-100 to-fuchsia-100 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl hover:brightness-105 active:scale-95 transition flex items-center justify-center gap-2.5 shrink-0">
+              <span>Begin Presentation</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="standard-slide-header">
+          <h1 id="slide-title" class="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-cyan-200 leading-tight mb-3">
+            01. The engineering goal
+          </h1>
+
+          <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-500/15 via-fuchsia-500/10 to-cyan-500/15 border border-white/10 mb-5 sm:mb-6">
+            <p class="text-xs sm:text-sm uppercase tracking-wider font-bold text-cyan-300 mb-0.5">Engineering Objective</p>
+            <p id="slide-objective" class="text-sm sm:text-base lg:text-lg text-slate-200 font-medium leading-relaxed">
+              Set the expectation: this is a backend architecture discussion, not a framework feature tour.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide Body: Responsive 1-Column or 2-Column (Bullets + Code/Diagram) -->
+      <div id="slide-content-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-7 items-start my-auto">
+        <!-- Key Takeaways List -->
+        <div id="bullets-container" class="lg:col-span-12 space-y-3 sm:space-y-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Optional Medium Architectural Diagram Card -->
+        <div id="image-container" class="hidden lg:col-span-6 w-full">
+          <div class="code-panel rounded-2xl overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span id="image-caption-label" class="ml-2 text-xs font-mono text-cyan-300 truncate max-w-[220px] sm:max-w-[300px]">Medium Architecture Diagram</span>
+              </div>
+              <button id="btn-zoom-image" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition active:scale-95 flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zM11 8v6M8 11h6"/></svg>
+                <span>Zoom</span>
+              </button>
+            </div>
+            <div class="relative bg-slate-900/90 p-3 flex items-center justify-center min-h-[220px] max-h-[340px] overflow-hidden">
+              <img id="slide-image" src="" alt="Medium Architecture Diagram" class="w-full h-auto max-h-[310px] object-contain rounded-xl shadow-lg cursor-zoom-in transition-transform duration-300 hover:scale-[1.02]" />
+            </div>
+            <div class="px-4 py-2 bg-white/[0.03] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+              <span id="image-source-credit" class="truncate">Source: medium.com / miro.medium.com</span>
+              <span class="text-fuchsia-300 font-medium shrink-0 ml-2">Click to expand</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Code Example / Visual Architecture Card -->
+        <div id="code-container" class="hidden lg:col-span-6 w-full">
+          <div class="code-panel rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 bg-white/5 border-b border-white/10">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                <span id="code-lang-label" class="ml-2 text-xs font-mono text-slate-400">Laravel 13 / PHP 8.4</span>
+              </div>
+              <button id="btn-copy-code" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition active:scale-95">
+                Copy
+              </button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm font-mono text-emerald-300 overflow-x-auto leading-relaxed"><code id="slide-code-block"></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Speaker Notes Drawer -->
+      <div id="speaker-notes-drawer" class="hidden mt-5 pt-4 border-t border-amber-400/25">
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3.5 sm:p-4 flex items-start gap-3">
+          <div class="p-2 rounded-xl bg-amber-400/20 text-amber-300 shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300 block mb-1">Speaker Notes</span>
+            <p id="speaker-notes-text" class="text-sm sm:text-base text-amber-100/95 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Controls -->
+  <footer class="relative z-20 w-full px-3 sm:px-6 pb-3 sm:pb-5">
+    <div class="max-w-7xl mx-auto glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 flex items-center justify-between gap-2">
+      
+      <button id="btn-prev" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-xs sm:text-sm border border-white/10 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        <span>Previous</span>
+      </button>
+
+      <!-- Interactive Quick Scrub & Keyboard Hint -->
+      <div class="flex items-center gap-3 flex-1 max-w-md mx-2">
+        <input id="slide-scrubber" type="range" min="0" max="50" value="0" aria-label="Slide Scrubber" class="w-full accent-fuchsia-500 cursor-pointer h-2 bg-slate-800 rounded-lg" />
+      </div>
+
+      <button id="btn-next" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 hover:brightness-110 disabled:opacity-40 disabled:pointer-events-none text-white font-semibold text-xs sm:text-sm shadow-lg shadow-cyan-500/25 active:scale-95 transition">
+        <span>Next</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+    </div>
+  </footer>
+
+  <!-- Full 50-Slide Overview Modal -->
+  <div id="grid-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-xl overflow-y-auto p-4 sm:p-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-fuchsia-400 to-cyan-400">
+            Deck Navigator (Welcome + 50 Slides)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Jump directly to any slide • 10 Chapters × 5 Slides = 60 Minutes</p>
+        </div>
+        <button id="btn-close-grid" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold text-sm active:scale-95 transition">
+          Close (Esc)
+        </button>
+      </div>
+      <div id="grid-cards-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="image-modal" class="fixed inset-0 z-50 hidden bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8">
+    <div class="relative max-w-5xl w-full glass-panel rounded-3xl p-4 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <div>
+          <h3 id="modal-image-title" class="text-base sm:text-lg font-bold text-white">Architecture Diagram</h3>
+          <p id="modal-image-source" class="text-xs text-cyan-300 font-mono">Source: medium.com</p>
+        </div>
+        <button id="btn-close-image-modal" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 font-semibold text-xs sm:text-sm active:scale-95 transition">
+          Close (Esc)
+        </button>
+      </div>
+      <div class="flex items-center justify-center bg-slate-900/90 rounded-2xl p-3 overflow-auto max-h-[75vh]">
+        <img id="modal-image-preview" src="" alt="Expanded Architecture Diagram" class="max-w-full max-h-[70vh] object-contain rounded-xl" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (replaces alert) -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Copied to clipboard!
+  </div>
+
+  <script>
+    // Complete dataset starting with a dedicated Welcome Cover Page followed by all 50 slides
+    const SLIDES = [
+      {
+        num: "00", title: "Welcome", category: "WELCOME",
+        chapter: "Welcome • Advanced Microservices Architecture in Laravel",
+        objective: "Welcome to Advanced Microservices Architecture in Laravel — presented by Onella Natalie, Software Engineer.",
+        bullets: [],
+        notes: "Welcome everyone to this 60-minute deep dive into Advanced Microservices Architecture in Laravel, presented by Onella Natalie, Software Engineer."
+      },
+      {
+        num: "01", title: "The engineering goal", category: "OPENING",
+        chapter: "01–05: Microservices fundamentals & trade-offs",
+        objective: "Set the expectation: this is a backend architecture discussion, not a framework feature tour.",
+        bullets: [
+          "Design services around business capabilities.",
+          "Make services independently deployable and operable.",
+          "Understand the costs: network failure, consistency, observability and operations."
+        ],
+        notes: "A microservice is not simply a small Laravel application. It is an independently deployable capability with an owned contract, data and operational responsibility."
+      },
+      {
+        num: "02", title: "What microservices actually mean", category: "FOUNDATIONS",
+        chapter: "01–05: Microservices fundamentals & trade-offs",
+        objective: "Define the architecture precisely before discussing Laravel.",
+        bullets: [
+          "Small, autonomous services organised around business capabilities.",
+          "Each service owns its logic and authoritative data.",
+          "Communication happens through explicit APIs or messages.",
+          "Independent deployment is a defining capability—not just separate folders."
+        ],
+        image: {
+          url: "https://miro.medium.com/max/1920/1*JO_lCFjbSo70mfeOmD9NgA.png",
+          caption: "Microservices & Micro-Frontends Architecture",
+          source: "medium.com/@joaoOxOc"
+        },
+        notes: "Emphasise autonomy, ownership and deployability. A distributed monolith can have many services but still be tightly coupled."
+      },
+      {
+        num: "03", title: "Monolith, modular monolith, microservices", category: "FOUNDATIONS",
+        chapter: "01–05: Microservices fundamentals & trade-offs",
+        objective: "Compare the three shapes and avoid treating microservices as the default answer.",
+        bullets: [
+          "Monolith: one deployable application; simplest operational model.",
+          "Modular monolith: one deployment with strong internal boundaries.",
+          "Microservices: multiple deployables with network and operational boundaries.",
+          "Start with the simplest architecture that meets current constraints."
+        ],
+        image: {
+          url: "https://miro.medium.com/max/1001/1*QAP008mUYPODZMEBb6Wpdg.png",
+          caption: "Monolithic vs Microservices Architecture",
+          source: "miro.medium.com"
+        },
+        notes: "A modular monolith is often the best stepping stone. Extract a service when a business, team, scaling or reliability boundary justifies the cost."
+      },
+      {
+        num: "04", title: "Why organisations adopt microservices", category: "FOUNDATIONS",
+        chapter: "01–05: Microservices fundamentals & trade-offs",
+        objective: "Explain the benefits as conditional outcomes, not guarantees.",
+        bullets: [
+          "Independent release cadence and ownership.",
+          "Scale hot capabilities without scaling every component.",
+          "Contain some failures with well-designed boundaries.",
+          "Allow technology choices where they create measurable value."
+        ],
+        notes: "Microservices do not automatically make a system faster, cheaper or more reliable. Those outcomes require mature engineering and operations."
+      },
+      {
+        num: "05", title: "The distributed-systems tax", category: "FOUNDATIONS",
+        chapter: "01–05: Microservices fundamentals & trade-offs",
+        objective: "Make the hidden costs visible.",
+        bullets: [
+          "Network calls can time out, duplicate or arrive late.",
+          "A request may succeed while its response is lost.",
+          "Cross-service transactions are not local ACID transactions.",
+          "Debugging requires correlation IDs, logs, metrics and traces.",
+          "More services mean more pipelines, secrets, alerts and runbooks."
+        ],
+        notes: "Ask the audience: what happens if Payment succeeds but the Order service never receives the response? This question motivates idempotency and sagas."
+      },
+      {
+        num: "06", title: "Discover business capabilities", category: "DOMAIN DESIGN",
+        chapter: "06–10: Domain-Driven Design & boundaries",
+        objective: "Move from technical decomposition to business decomposition.",
+        bullets: [
+          "Map business workflows with domain experts.",
+          "Identify capabilities such as Orders, Payments, Inventory and Identity.",
+          "Look for separate business rules, data ownership and change rates.",
+          "Avoid splitting services by database table or CRUD screen."
+        ],
+        notes: "Use an e-commerce checkout as the running example. A service boundary should represent a capability, not a technical layer."
+      },
+      {
+        num: "07", title: "Bounded contexts and ubiquitous language", category: "DOMAIN DESIGN",
+        chapter: "06–10: Domain-Driven Design & boundaries",
+        objective: "Introduce the DDD concepts that help define boundaries.",
+        bullets: [
+          "A bounded context is a boundary in which a domain model has a consistent meaning.",
+          "The same word can mean different things in different contexts.",
+          "Define terms, commands, events and ownership per context.",
+          "Context maps expose relationships between domains."
+        ],
+        notes: "For example, a Customer in CRM may not be the same model as a Buyer in Orders. Avoid one giant shared Customer model."
+      },
+      {
+        num: "08", title: "Service boundary checklist", category: "DOMAIN DESIGN",
+        chapter: "06–10: Domain-Driven Design & boundaries",
+        objective: "Give a repeatable way to evaluate a proposed service.",
+        bullets: [
+          "Does it own a cohesive business capability?",
+          "Can it own its data and rules?",
+          "Can it be deployed without coordinated releases?",
+          "Does it have a clear API or event contract?",
+          "Is the boundary worth the network and operational cost?"
+        ],
+        notes: "If two proposed services must change and deploy together every time, the boundary may be wrong or the contract may be too coupled."
+      },
+      {
+        num: "09", title: "Example target architecture", category: "DOMAIN DESIGN",
+        chapter: "06–10: Domain-Driven Design & boundaries",
+        objective: "Show the running e-commerce system and the boundaries.",
+        bullets: [
+          "API edge: gateway / BFF.",
+          "Core services: Identity, Catalog, Orders, Payments, Inventory, Notifications.",
+          "Each service owns its database schema/store.",
+          "Broker carries asynchronous domain events.",
+          "Observability and platform capabilities span all services."
+        ],
+        image: {
+          url: "https://miro.medium.com/v2/resize:fit:1400/1*DZRsVlRsrBNSdSUFKc8S6g.png",
+          caption: "Distributed Microservices System Topology",
+          source: "medium.com/tom-tech"
+        },
+        notes: "Explain that the diagram is illustrative. Do not imply that every system needs six services on day one."
+      },
+      {
+        num: "10", title: "Database per service", category: "DOMAIN DESIGN",
+        chapter: "06–10: Domain-Driven Design & boundaries",
+        objective: "Explain data ownership and why shared tables undermine autonomy.",
+        bullets: [
+          "A service is the authoritative writer for its data.",
+          "Other services use APIs or replicated event-driven read models.",
+          "No cross-service joins against another service's tables.",
+          "Separate databases can still share a managed database server initially.",
+          "Enforce ownership with credentials and network policy."
+        ],
+        image: {
+          url: "https://miro.medium.com/v2/resize:fit:690/1*ZbA4HrE9XKF4FziPs2MNfQ.png",
+          caption: "Database Isolation Across Microservices",
+          source: "medium.com/@billa.anudeep143"
+        },
+        notes: "Database per service is an ownership rule, not necessarily one physical database server per service. Shared database servers can be a pragmatic deployment choice."
+      },
+      {
+        num: "11", title: "Laravel 13 baseline", category: "LARAVEL ENGINEERING",
+        chapter: "11–15: Laravel architecture, Clean Arch & SOLID",
+        objective: "Set a current and explicit implementation baseline.",
+        bullets: [
+          "Laravel 13 is the current major release for this presentation.",
+          "Laravel 13 supports PHP 8.3–8.5.",
+          "Use supported dependencies and lock versions with Composer.",
+          "Keep each independently deployable service as its own Laravel application.",
+          "Do not copy Laravel 10 examples without checking current docs."
+        ],
+        notes: "The official release matrix lists Laravel 13 and its PHP support range. Always verify package compatibility before adopting a library."
+      },
+      {
+        num: "12", title: "One service, one Laravel application", category: "LARAVEL ENGINEERING",
+        chapter: "11–15: Laravel architecture, Clean Arch & SOLID",
+        objective: "Show the deployment unit and its responsibilities.",
+        bullets: [
+          "Own routes, configuration, migrations, jobs and tests.",
+          "Own its deployment pipeline and runtime configuration.",
+          "Expose a versioned HTTP API and/or consume message contracts.",
+          "Avoid importing another service's Eloquent models or internal classes."
+        ],
+        notes: "Separate Laravel applications are a clearer microservice boundary than a single Laravel codebase with folders named services."
+      },
+      {
+        num: "13", title: "Clean Architecture inside a service", category: "LARAVEL ENGINEERING",
+        chapter: "11–15: Laravel architecture, Clean Arch & SOLID",
+        objective: "Explain the dependency direction within one service.",
+        bullets: [
+          "Domain: entities, value objects and business rules.",
+          "Application: use cases and orchestration.",
+          "Infrastructure: Eloquent, Redis, broker and external adapters.",
+          "Presentation: HTTP controllers and request/response mapping.",
+          "Dependencies point inward toward stable business rules."
+        ],
+        notes: "Harry Es Pant uses Domain, Application and Infrastructure layers. This presentation expands that into a clean dependency rule and a presentation adapter."
+      },
+      {
+        num: "14", title: "Suggested Laravel service structure", category: "LARAVEL ENGINEERING",
+        chapter: "11–15: Laravel architecture, Clean Arch & SOLID",
+        objective: "Give a concrete codebase layout.",
+        bullets: [
+          "app/Domain/Orders: entities, value objects, repository contracts.",
+          "app/Application/Orders: commands, DTOs, use cases.",
+          "app/Infrastructure: persistence, messaging and HTTP clients.",
+          "app/Http: controllers, requests and resources.",
+          "tests/Unit, tests/Feature and tests/Contract."
+        ],
+        notes: "Laravel does not force this folder structure. Adopt it when the domain complexity justifies it; avoid architecture folders that only contain pass-through classes."
+      },
+      {
+        num: "15", title: "SOLID and dependency direction", category: "LARAVEL ENGINEERING",
+        chapter: "11–15: Laravel architecture, Clean Arch & SOLID",
+        objective: "Connect object design to service maintainability.",
+        bullets: [
+          "Single Responsibility: one reason to change.",
+          "Open/Closed and Liskov: stable abstractions and substitutability.",
+          "Interface Segregation: small, purpose-specific contracts.",
+          "Dependency Inversion: business policy depends on abstractions.",
+          "SOLID improves code inside a service; it does not define service boundaries."
+        ],
+        notes: "Do not confuse class-level decoupling with distributed autonomy. A service can have perfect SOLID code and still be tightly coupled to another service at runtime."
+      },
+      {
+        num: "16", title: "Repository Pattern: when and why", category: "LARAVEL ENGINEERING",
+        chapter: "16–20: Repository, DI, DTO & Use Case",
+        objective: "Teach the pattern without applying it mechanically.",
+        bullets: [
+          "Repository abstracts persistence behind a domain-facing contract.",
+          "Useful when persistence mapping or query behavior is non-trivial.",
+          "Can improve unit tests by replacing the adapter.",
+          "Do not create a generic repository for every Eloquent model by habit.",
+          "Keep query-specific read models explicit."
+        ],
+        code: `<?php
+interface OrderRepository
+{
+    public function get(OrderId $id): ?Order;
+    public function save(Order $order): void;
+}
+
+final class EloquentOrderRepository implements OrderRepository
+{
+    public function save(Order $order): void
+    {
+        OrderModel::updateOrCreate(
+            ['id' => $order->id()->toString()],
+            ['status' => $order->status()->value]
+        );
+    }
+}`,
+        notes: "A repository is not automatically a performance improvement and does not make changing MySQL to Redis trivial. Its value is a clear persistence boundary."
+      },
+      {
+        num: "17", title: "Laravel Service Container and DI", category: "LARAVEL ENGINEERING",
+        chapter: "16–20: Repository, DI, DTO & Use Case",
+        objective: "Show how Laravel resolves abstractions.",
+        bullets: [
+          "Constructor injection is the default choice.",
+          "Bind interfaces to infrastructure adapters in a service provider.",
+          "Use scoped lifetimes for request/job lifecycle state where appropriate.",
+          "Avoid service locator patterns and hidden global dependencies.",
+          "Test the use case with a fake or mock repository."
+        ],
+        code: `<?php
+// App\\Providers\\AppServiceProvider.php
+public function register(): void
+{
+    $this->app->bind(
+        OrderRepository::class,
+        EloquentOrderRepository::class
+    );
+}
+
+// A use case receives the contract.
+final class PlaceOrder
+{
+    public function __construct(
+        private OrderRepository $orders,
+    ) {}
+}`,
+        notes: "Laravel's container can resolve many concrete dependencies automatically. Bind an interface when the container cannot infer which implementation to use."
+      },
+      {
+        num: "18", title: "DTOs, commands and validation", category: "LARAVEL ENGINEERING",
+        chapter: "16–20: Repository, DI, DTO & Use Case",
+        objective: "Separate transport validation from application input.",
+        bullets: [
+          "Form Request validates HTTP input and authorization.",
+          "DTO/command represents the application input contract.",
+          "Do not pass the entire Request object into the domain.",
+          "Use value objects for validated concepts such as Money or OrderId.",
+          "Return explicit result objects or domain outcomes."
+        ],
+        code: `<?php
+final readonly class PlaceOrderData
+{
+    public function __construct(
+        public string $customerId,
+        public array $lines,
+        public string $idempotencyKey,
+    ) {}
+}
+
+final class PlaceOrderController
+{
+    public function __invoke(
+        PlaceOrderRequest $request,
+        PlaceOrder $useCase,
+    ) {
+        $data = PlaceOrderData::from($request->validated());
+
+        return response()->json(
+            $useCase->handle($data),
+            202
+        );
+    }
+}`,
+        notes: "The HTTP request is an adapter-specific object. Your use case should not need to know about headers, sessions or Laravel Request."
+      },
+      {
+        num: "19", title: "Use cases and application orchestration", category: "LARAVEL ENGINEERING",
+        chapter: "16–20: Repository, DI, DTO & Use Case",
+        objective: "Explain where business workflows are coordinated.",
+        bullets: [
+          "One use case represents one application action.",
+          "It coordinates domain behavior and ports/adapters.",
+          "It should not become a dumping ground for all business logic.",
+          "Use transactions for changes within the service's own database.",
+          "Keep controllers thin and explicit."
+        ],
+        code: `<?php
+final class PlaceOrder
+{
+    public function __construct(
+        private OrderRepository $orders,
+        private Outbox $outbox,
+    ) {}
+
+    public function handle(PlaceOrderData $data): OrderId
+    {
+        return DB::transaction(function () use ($data) {
+            $order = Order::place($data);
+            $this->orders->save($order);
+            $this->outbox->record(
+                OrderPlaced::from($order)
+            );
+
+            return $order->id();
+        });
+    }
+}`,
+        notes: "For example, PlaceOrder validates the command, creates an Order aggregate, saves it and records an outbox message in one local transaction."
+      },
+      {
+        num: "20", title: "Eloquent and domain model mapping", category: "LARAVEL ENGINEERING",
+        chapter: "16–20: Repository, DI, DTO & Use Case",
+        objective: "Discuss the boundary between ORM persistence and domain behavior.",
+        bullets: [
+          "Eloquent models are persistence objects with framework behavior.",
+          "Domain entities express invariants and business transitions.",
+          "Map explicitly when domain complexity warrants the separation.",
+          "A simpler CRUD service may use Eloquent directly.",
+          "Do not duplicate models without a clear reason."
+        ],
+        notes: "There is no rule that every Laravel service must use rich domain entities. Choose the simplest model that keeps business rules safe and testable."
+      },
+      {
+        num: "21", title: "API Gateway and BFF", category: "COMMUNICATION",
+        chapter: "21–25: API Gateway, REST & Communication",
+        objective: "Define the edge responsibilities and limits.",
+        bullets: [
+          "Single client entry point for routing and edge policies.",
+          "Authentication, rate limits, request size limits and TLS termination.",
+          "BFF tailors aggregation to a specific client experience.",
+          "Keep core business decisions inside owning services.",
+          "Avoid turning the gateway into a new monolith."
+        ],
+        image: {
+          url: "https://miro.medium.com/max/1400/1*KgT1_hnuXvX6xldyiJJuaQ.png",
+          caption: "API Gateway & Service Discovery Flow",
+          source: "medium.com/javarevisited"
+        },
+        notes: "Nginx can reverse-proxy and route traffic. Application-level gateway responsibilities may require a dedicated gateway product or a small BFF."
+      },
+      {
+        num: "22", title: "Synchronous REST communication", category: "COMMUNICATION",
+        chapter: "21–25: API Gateway, REST & Communication",
+        objective: "Show when a service should call another service over HTTP.",
+        bullets: [
+          "Use for immediate query/command responses when the workflow needs them.",
+          "Set connect and overall timeouts.",
+          "Use bounded retries only when safe and appropriate.",
+          "Propagate trace/correlation context, not user secrets.",
+          "Design stable versioned API contracts."
+        ],
+        code: `<?php
+$response = Http::acceptJson()
+    ->withToken($serviceToken)
+    ->connectTimeout(2)
+    ->timeout(5)
+    ->retry(2, 100)
+    ->post(config('services.inventory.url').'/reservations', [
+        'order_id' => $orderId,
+        'items' => $items,
+    ]);
+
+$response->throw();`,
+        notes: "A synchronous call creates runtime coupling: if the downstream service is unavailable, the caller must handle that failure. Do not chain many synchronous calls in one request."
+      },
+      {
+        num: "23", title: "HTTP resilience: timeouts, retries, circuit breakers", category: "COMMUNICATION",
+        chapter: "21–25: API Gateway, REST & Communication",
+        objective: "Explain safe failure handling for remote calls.",
+        bullets: [
+          "Always define timeouts; never wait forever.",
+          "Retry transient failures with backoff and jitter.",
+          "Do not blindly retry non-idempotent payment/command calls.",
+          "Circuit breaker stops calls to a failing dependency temporarily.",
+          "Use bulkheads and concurrency limits to protect resources."
+        ],
+        notes: "A retry is another request. Without idempotency, it can create duplicate payments or orders. Retry policy must match operation semantics."
+      },
+      {
+        num: "24", title: "Asynchronous messaging", category: "COMMUNICATION",
+        chapter: "21–25: API Gateway, REST & Communication",
+        objective: "Introduce broker-based communication.",
+        bullets: [
+          "Producer publishes a message to a broker.",
+          "Consumer processes independently and acknowledges success.",
+          "Decouples availability and response time.",
+          "Messages can be delayed, duplicated or delivered out of order.",
+          "Design for at-least-once delivery unless guarantees prove otherwise."
+        ],
+        image: {
+          url: "https://miro.medium.com/max/1400/1*WK_-gPDoCp29u8_MfStF7g.png",
+          caption: "Event-Driven Microservices Broker Architecture",
+          source: "miro.medium.com"
+        },
+        notes: "Asynchronous does not mean guaranteed exactly-once business effects. Consumers must tolerate redelivery."
+      },
+      {
+        num: "25", title: "Laravel queues versus a message broker", category: "COMMUNICATION",
+        chapter: "21–25: API Gateway, REST & Communication",
+        objective: "Distinguish Laravel queue abstraction from distributed event contracts.",
+        bullets: [
+          "Laravel Queue provides a unified job API over supported backends.",
+          "Redis queue is useful for background jobs within Laravel ecosystems.",
+          "RabbitMQ offers broker routing, acknowledgements and exchanges.",
+          "SQS is a managed queue option; Kafka is a durable event log/stream.",
+          "Choose based on delivery, routing, replay and operations requirements."
+        ],
+        notes: "Laravel's queue docs list database, Redis, SQS and Beanstalkd drivers. Do not call Laravel's local Event dispatcher a cross-service broker."
+      },
+      {
+        num: "26", title: "Laravel queued job example", category: "COMMUNICATION",
+        chapter: "26–30: Redis, RabbitMQ, Events & Contracts",
+        objective: "Show a modern queued job in Laravel.",
+        bullets: [
+          "Implement ShouldQueue.",
+          "Keep job payloads small and serializable.",
+          "Pass IDs/contracts, not whole ORM graphs.",
+          "Configure tries, backoff, timeout and failed-job handling.",
+          "Run workers as separate processes/containers."
+        ],
+        code: `<?php
+final class SendOrderReceipt implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public int $tries = 5;
+    public int $timeout = 30;
+
+    public function __construct(
+        public readonly string $orderId,
+    ) {}
+
+    public function backoff(): array
+    {
+        return [10, 30, 90];
+    }
+
+    public function handle(Mailer $mailer): void
+    {
+        $mailer->sendReceiptFor($this->orderId);
+    }
+}`,
+        notes: "The job class is a Laravel execution mechanism. For inter-service events, publish a versioned message envelope that other applications can consume without sharing PHP classes."
+      },
+      {
+        num: "27", title: "Event contracts and schema evolution", category: "MESSAGING",
+        chapter: "26–30: Redis, RabbitMQ, Events & Contracts",
+        objective: "Teach event design across independently deployed services.",
+        bullets: [
+          "Use stable names: order.placed.v1.",
+          "Include event_id, occurred_at, aggregate_id and correlation_id.",
+          "Publish business facts, not internal Eloquent models.",
+          "Version additively where possible; consumers ignore unknown fields.",
+          "Document ownership, retention and compatibility policy."
+        ],
+        code: `{
+  "event_id": "01J...ULID",
+  "event_type": "order.placed.v1",
+  "occurred_at": "2026-11-25T04:30:00Z",
+  "aggregate_id": "ord_123",
+  "correlation_id": "req_456",
+  "data": {
+    "customer_id": "cus_42",
+    "total": { "amount": "149.90", "currency": "USD" }
+  }
+}`,
+        notes: "A message is a public contract between teams. Never serialize a Laravel model and expect another service to share its PHP class or database assumptions."
+      },
+      {
+        num: "28", title: "Redis Streams, RabbitMQ, Kafka: selection", category: "MESSAGING",
+        chapter: "26–30: Redis, RabbitMQ, Events & Contracts",
+        objective: "Compare the main messaging choices.",
+        bullets: [
+          "Redis Streams: lightweight stream processing in Redis ecosystem.",
+          "RabbitMQ: exchanges, routing keys, acknowledgements and queues.",
+          "Kafka: partitioned durable event log and replay-oriented streaming.",
+          "SQS: managed queue with low operational burden.",
+          "Choose by delivery semantics, replay, throughput, ordering and team expertise."
+        ],
+        notes: "No broker is universally best. A queue is not the same abstraction as an event log. Select based on the workflow and operational skills."
+      },
+      {
+        num: "29", title: "Reliable publishing: the dual-write problem", category: "RELIABILITY",
+        chapter: "26–30: Redis, RabbitMQ, Events & Contracts",
+        objective: "Explain why saving a row then publishing a message can lose events.",
+        bullets: [
+          "Database commit succeeds; broker publish fails.",
+          "Broker publish succeeds; database transaction rolls back.",
+          "A process crash can occur between the two operations.",
+          "The transactional outbox records business data and event in one DB transaction.",
+          "A relay publishes pending outbox records and marks them delivered."
+        ],
+        notes: "The outbox does not remove duplicates. The relay may publish twice if it crashes after publish but before marking delivered. Consumers still need idempotency."
+      },
+      {
+        num: "30", title: "Transactional Outbox in Laravel", category: "RELIABILITY",
+        chapter: "26–30: Redis, RabbitMQ, Events & Contracts",
+        objective: "Show the local transaction that makes event intent durable.",
+        bullets: [
+          "Write order and outbox row in the same database transaction.",
+          "A scheduled/worker relay reads unpublished rows.",
+          "Publish with stable event_id.",
+          "Mark published only after broker confirmation.",
+          "Monitor backlog age and retry poison messages."
+        ],
+        code: `<?php
+DB::transaction(function () use ($order) {
+    $order->save();
+
+    OutboxMessage::create([
+        'id' => (string) Str::ulid(),
+        'type' => 'order.placed.v1',
+        'aggregate_id' => $order->id,
+        'payload' => OrderPlaced::from($order)->toArray(),
+        'published_at' => null,
+    ]);
+});`,
+        notes: "This is a pattern to implement around Laravel DB transactions and a broker adapter; it is not a magic built-in Laravel feature."
+      },
+      {
+        num: "31", title: "Idempotent consumers and deduplication", category: "RELIABILITY",
+        chapter: "31–35: Outbox, Idempotency & Saga",
+        objective: "Show how to safely handle at-least-once delivery.",
+        bullets: [
+          "Broker redelivery is normal, not exceptional.",
+          "Persist processed event IDs with a unique constraint.",
+          "Apply the business update and dedupe record in one local transaction.",
+          "Use idempotency keys for external side effects too.",
+          "Define retention for dedupe records."
+        ],
+        code: `<?php
+DB::transaction(function () use ($message) {
+    $inserted = ProcessedMessage::query()->insertOrIgnore([
+        'event_id' => $message->eventId,
+        'processed_at' => now(),
+    ]);
+
+    if ($inserted === 0) {
+        return; // duplicate delivery
+    }
+
+    InventoryReservation::apply($message->data);
+});`,
+        notes: "The unique database constraint is the final guard under concurrency. A cache-only check can race and is not sufficient for critical business effects."
+      },
+      {
+        num: "32", title: "Eventual consistency and read models", category: "RELIABILITY",
+        chapter: "31–35: Outbox, Idempotency & Saga",
+        objective: "Explain why services do not share one instant global state.",
+        bullets: [
+          "Each service commits its own local transaction.",
+          "Events update downstream projections asynchronously.",
+          "A read model may temporarily lag behind the source.",
+          "Expose pending/processing states to clients where appropriate.",
+          "Use reconciliation jobs to detect drift."
+        ],
+        notes: "A user may place an order and briefly see inventory status as pending. This is a product and UX concern as much as a technical one."
+      },
+      {
+        num: "33", title: "Saga: distributed business workflow", category: "RELIABILITY",
+        chapter: "31–35: Outbox, Idempotency & Saga",
+        objective: "Introduce the replacement for cross-service ACID transactions.",
+        bullets: [
+          "A saga is a sequence of local transactions.",
+          "Each step emits a command/event to continue the workflow.",
+          "Failure triggers a compensating business action.",
+          "Compensation is not a database rollback; it is a new business operation.",
+          "Track saga state, timeout and terminal outcomes."
+        ],
+        notes: "For checkout: reserve inventory, authorize payment, confirm order. If payment fails, release inventory. If shipping label creation fails later, refund/void may be required."
+      },
+      {
+        num: "34", title: "Saga orchestration versus choreography", category: "RELIABILITY",
+        chapter: "31–35: Outbox, Idempotency & Saga",
+        objective: "Compare two ways to coordinate a workflow.",
+        bullets: [
+          "Orchestration: a process manager directs each step.",
+          "Choreography: services react to events without a central controller.",
+          "Orchestration makes long workflows explicit and observable.",
+          "Choreography reduces central control but can hide the overall flow.",
+          "Choose based on workflow complexity and ownership."
+        ],
+        image: {
+          url: "https://miro.medium.com/v2/resize:fit:1200/1*6CQXtS4tr1OS-yR5460cOQ.png",
+          caption: "Saga Pattern: Choreography vs Orchestration",
+          source: "medium.com/lcw-digital"
+        },
+        notes: "For a complex checkout saga, orchestration is often easier to operate. For simple side effects such as analytics or notifications, choreography may be enough."
+      },
+      {
+        num: "35", title: "Authentication and service-to-service security", category: "SECURITY",
+        chapter: "31–35: Outbox, Idempotency & Saga",
+        objective: "Separate user identity from workload identity.",
+        bullets: [
+          "Authenticate users at the edge, but authorize at the owning service.",
+          "Use short-lived service credentials or workload identity.",
+          "Use mTLS where infrastructure supports it.",
+          "Apply least privilege and rotate secrets.",
+          "Never trust a caller merely because it is inside the network."
+        ],
+        notes: "Sanctum can serve application token use cases; Passport supports OAuth2 use cases. Neither replaces service-level authorization design or secret management."
+      },
+      {
+        num: "36", title: "Authorization, validation and threat boundaries", category: "SECURITY",
+        chapter: "36–40: Security, Data Ownership & Resilience",
+        objective: "Explain defense in depth.",
+        bullets: [
+          "Validate every service's input independently.",
+          "Use policies/scopes for resource-level authorization.",
+          "Protect against replay, request smuggling and oversized payloads.",
+          "Rate-limit public and expensive endpoints.",
+          "Redact tokens, PII and payment data from logs."
+        ],
+        notes: "The gateway is not the only security boundary. Internal services should validate caller identity and permissions independently."
+      },
+      {
+        num: "37", title: "Database transactions, migrations and ownership", category: "DATA",
+        chapter: "36–40: Security, Data Ownership & Resilience",
+        objective: "Show how database changes work when services deploy independently.",
+        bullets: [
+          "Migrations belong to the owning service.",
+          "Use expand-and-contract for backward-compatible schema changes.",
+          "Do not coordinate cross-service schema migrations.",
+          "Use outbox/inbox patterns for integration data.",
+          "Backups, restore tests and retention are part of service ownership."
+        ],
+        notes: "A safe deployment adds a nullable column, deploys code that can read both shapes, backfills, then later removes the old field after all consumers have moved."
+      },
+      {
+        num: "38", title: "Caching and consistency", category: "DATA",
+        chapter: "36–40: Security, Data Ownership & Resilience",
+        objective: "Discuss cache placement and invalidation.",
+        bullets: [
+          "Cache within the service that owns the data.",
+          "Use TTLs and explicit invalidation on relevant events.",
+          "Avoid treating cache as the source of truth.",
+          "Protect against cache stampedes and hot keys.",
+          "Document acceptable staleness for each read path."
+        ],
+        notes: "Redis can be a cache, queue backend or stream store, but these are different use cases. Isolate key spaces and capacity appropriately."
+      },
+      {
+        num: "39", title: "Resilience patterns in practice", category: "RELIABILITY",
+        chapter: "36–40: Security, Data Ownership & Resilience",
+        objective: "Combine the patterns into a failure strategy.",
+        bullets: [
+          "Timeouts bound waiting.",
+          "Retries handle selected transient failures.",
+          "Circuit breakers stop repeated calls to unhealthy dependencies.",
+          "Bulkheads limit resource exhaustion.",
+          "Fallbacks must preserve business correctness.",
+          "Dead-letter queues support poison-message investigation."
+        ],
+        notes: "Fallback is not always a cached success. For payment authorization, a safe response may be pending or unavailable—not pretending the payment succeeded."
+      },
+      {
+        num: "40", title: "Observability: logs, metrics and traces", category: "OPERATIONS",
+        chapter: "36–40: Security, Data Ownership & Resilience",
+        objective: "Explain how to operate a distributed request.",
+        bullets: [
+          "Structured logs with service, environment and correlation ID.",
+          "Metrics: latency, throughput, error rate, saturation and queue lag.",
+          "Distributed traces across HTTP and message boundaries.",
+          "Propagate trace context in message headers.",
+          "Define SLOs and actionable alerts."
+        ],
+        notes: "Laravel Telescope is useful for development and debugging, not a complete cross-service observability platform. Use OpenTelemetry-compatible tracing and central telemetry in production."
+      },
+      {
+        num: "41", title: "Testing strategy for services", category: "QUALITY",
+        chapter: "41–45: Docker, CI/CD, Testing & Performance",
+        objective: "Show the testing pyramid across service boundaries.",
+        bullets: [
+          "Unit tests for domain rules and use cases.",
+          "Feature tests for HTTP endpoints and persistence.",
+          "Contract tests for APIs and event schemas.",
+          "Integration tests with real broker/database in CI.",
+          "End-to-end tests for critical business journeys."
+        ],
+        notes: "Mocking every external dependency can hide integration defects. Keep fast unit tests, but also run contract and integration tests against realistic infrastructure."
+      },
+      {
+        num: "42", title: "Docker and local development topology", category: "OPERATIONS",
+        chapter: "41–45: Docker, CI/CD, Testing & Performance",
+        objective: "Explain the local developer environment.",
+        bullets: [
+          "Containerize each deployable service and worker.",
+          "Use Compose for local dependencies: MySQL, Redis, RabbitMQ.",
+          "Separate app, queue worker and scheduler processes.",
+          "Use health checks and explicit readiness.",
+          "Keep secrets out of images and source control."
+        ],
+        image: {
+          url: "https://miro.medium.com/max/1400/1*kSRH4T8S1YmAuHbpgQ3Ylw.png",
+          caption: "Containerized Microservices Deployment Topology",
+          source: "miro.medium.com"
+        },
+        notes: "A container is not a microservice by itself. The service is the business and deployment boundary; Docker is a packaging and runtime tool."
+      },
+      {
+        num: "43", title: "CI/CD and independent deployments", category: "OPERATIONS",
+        chapter: "41–45: Docker, CI/CD, Testing & Performance",
+        objective: "Show the delivery model needed for autonomy.",
+        bullets: [
+          "Each service owns build, test, scan and deploy pipeline.",
+          "Build immutable images and promote the same artifact.",
+          "Run migrations safely before/with compatible code.",
+          "Use canary or rolling deployment and rollback strategy.",
+          "Version and test contracts across producer/consumer teams."
+        ],
+        notes: "Independent deployment is a capability you must design for. If every release requires all services to deploy in lockstep, the architecture is not truly autonomous."
+      },
+      {
+        num: "44", title: "Scaling Laravel services and workers", category: "PERFORMANCE",
+        chapter: "41–45: Docker, CI/CD, Testing & Performance",
+        objective: "Explain independent scaling and queue throughput.",
+        bullets: [
+          "Scale HTTP replicas based on latency/throughput.",
+          "Scale queue workers based on queue lag and job duration.",
+          "Use Laravel Horizon for Redis queue visibility where applicable.",
+          "Tune database pools and avoid connection exhaustion.",
+          "Load test realistic workflows, not only one endpoint."
+        ],
+        notes: "Laravel Octane can improve request throughput for suitable workloads, but long-lived workers require care with state leakage and lifecycle-scoped dependencies."
+      },
+      {
+        num: "45", title: "Performance engineering and capacity", category: "PERFORMANCE",
+        chapter: "41–45: Docker, CI/CD, Testing & Performance",
+        objective: "Teach measurement before optimization.",
+        bullets: [
+          "Define p50/p95/p99 latency and throughput targets.",
+          "Profile SQL, N+1 queries, serialization and network hops.",
+          "Use pagination, bulkheads and bounded concurrency.",
+          "Set queue visibility/timeout values consistently.",
+          "Model downstream capacity to prevent overload propagation."
+        ],
+        notes: "A faster individual service can still make the whole system slower if the request fan-out multiplies. Minimize synchronous dependencies on critical paths."
+      },
+      {
+        num: "46", title: "Kubernetes and platform orchestration", category: "OPERATIONS",
+        chapter: "46–50: Orchestration, Decisions & Case Study",
+        objective: "Understand where container orchestration fits and when it is justified.",
+        bullets: [
+          "Kubernetes schedules containers, manages health and supports rolling deployments.",
+          "Use readiness and liveness probes for different purposes.",
+          "Configure resource requests, limits and autoscaling from observed load.",
+          "Keep platform complexity proportional to service count and operational needs.",
+          "A managed container platform may be better than self-operating Kubernetes."
+        ],
+        image: {
+          url: "https://miro.medium.com/v2/resize:fit:736/0*GQ9yZONi-jMH4Ei1.png",
+          caption: "Kubernetes LoadBalancer & Laravel Service Pods",
+          source: "gary840227.medium.com"
+        },
+        notes: "Docker packages a service; Kubernetes operates fleets of containers. You do not need Kubernetes merely because you adopted microservices."
+      },
+      {
+        num: "47", title: "When NOT to use microservices", category: "DECISIONS",
+        chapter: "46–50: Orchestration, Decisions & Case Study",
+        objective: "Show engineering judgment and alternatives.",
+        bullets: [
+          "Small domain, small team or simple CRUD often favors a monolith.",
+          "A modular monolith offers boundaries without network complexity.",
+          "Avoid microservices without CI/CD, monitoring and operational ownership.",
+          "Do not split merely to use Redis, Docker or Kubernetes.",
+          "Extract when a measurable constraint justifies the cost."
+        ],
+        notes: "A senior engineer is expected to explain when not to use a technology. This slide is as important as the architecture diagram."
+      },
+      {
+        num: "48", title: "Migration: modular monolith to services", category: "DECISIONS",
+        chapter: "46–50: Orchestration, Decisions & Case Study",
+        objective: "Give a safe incremental extraction strategy.",
+        bullets: [
+          "Map modules and define ownership first.",
+          "Create an anti-corruption layer around the candidate module.",
+          "Move data ownership and API contract deliberately.",
+          "Use strangler routing to shift traffic gradually.",
+          "Observe, reconcile and retire the old path only after proof."
+        ],
+        notes: "Avoid a big-bang rewrite. Extract a capability with a clear boundary, measure the result, and repeat only when the value is demonstrated."
+      },
+      {
+        num: "49", title: "Architecture review: checkout scenario", category: "CASE STUDY",
+        chapter: "46–50: Orchestration, Decisions & Case Study",
+        objective: "Walk through the whole system using a real workflow.",
+        bullets: [
+          "Client calls Gateway → Order Service.",
+          "Order Service persists order + outbox event.",
+          "Saga coordinates inventory reservation and payment authorization.",
+          "Events update notifications and read models.",
+          "Failures trigger compensation and visible order states."
+        ],
+        notes: "Narrate both the happy path and one failure path. Ask: what if payment times out after the provider captured the payment? The answer is idempotency and reconciliation, not a blind retry."
+      },
+      {
+        num: "50", title: "Senior engineer checklist and Q&A", category: "CLOSING",
+        chapter: "46–50: Orchestration, Decisions & Case Study",
+        objective: "Finish with a reusable review checklist.",
+        bullets: [
+          "Business-aligned boundaries and explicit ownership.",
+          "No shared database writes across services.",
+          "Versioned contracts, outbox and idempotent consumers.",
+          "Timeouts, security, observability, tests and independent CI/CD.",
+          "Measure complexity and prove the architecture earns its cost."
+        ],
+        notes: "Close by summarising that microservices are an organisational and operational architecture, not merely a Laravel coding style. Invite questions about boundaries, reliability and trade-offs."
+      }
+    ];
+
+    // Vibrant color palettes per category so the background and accents shift dynamically
+    const CATEGORY_THEMES = {
+      "WELCOME": { orb1: "#38bdf8", orb2: "#e879f9", orb3: "#34d399", accent: "from-cyan-300 via-fuchsia-300 to-emerald-300" },
+      "OPENING": { orb1: "#e11d48", orb2: "#7c3aed", orb3: "#06b6d4", accent: "from-rose-500 via-fuchsia-500 to-cyan-400" },
+      "FOUNDATIONS": { orb1: "#f43f5e", orb2: "#4f46e5", orb3: "#0ea5e9", accent: "from-rose-500 via-indigo-500 to-sky-400" },
+      "DOMAIN DESIGN": { orb1: "#ec4899", orb2: "#8b5cf6", orb3: "#14b8a6", accent: "from-pink-500 via-purple-500 to-teal-400" },
+      "LARAVEL ENGINEERING": { orb1: "#ef4444", orb2: "#f97316", orb3: "#a855f7", accent: "from-red-500 via-orange-500 to-purple-500" },
+      "COMMUNICATION": { orb1: "#06b6d4", orb2: "#3b82f6", orb3: "#8b5cf6", accent: "from-cyan-400 via-blue-500 to-violet-500" },
+      "MESSAGING": { orb1: "#10b981", orb2: "#06b6d4", orb3: "#6366f1", accent: "from-emerald-400 via-cyan-500 to-indigo-500" },
+      "RELIABILITY": { orb1: "#f59e0b", orb2: "#ec4899", orb3: "#6366f1", accent: "from-amber-400 via-pink-500 to-indigo-500" },
+      "SECURITY": { orb1: "#14b8a6", orb2: "#059669", orb3: "#3b82f6", accent: "from-teal-400 via-emerald-500 to-blue-500" },
+      "DATA": { orb1: "#3b82f6", orb2: "#8b5cf6", orb3: "#ec4899", accent: "from-blue-500 via-violet-500 to-pink-500" },
+      "OPERATIONS": { orb1: "#0ea5e9", orb2: "#10b981", orb3: "#eab308", accent: "from-sky-400 via-emerald-400 to-yellow-400" },
+      "QUALITY": { orb1: "#8b5cf6", orb2: "#10b981", orb3: "#06b6d4", accent: "from-violet-500 via-emerald-400 to-cyan-400" },
+      "PERFORMANCE": { orb1: "#f97316", orb2: "#e11d48", orb3: "#eab308", accent: "from-orange-500 via-rose-500 to-yellow-400" },
+      "DECISIONS": { orb1: "#6366f1", orb2: "#ec4899", orb3: "#14b8a6", accent: "from-indigo-500 via-pink-500 to-teal-400" },
+      "CASE STUDY": { orb1: "#ec4899", orb2: "#f59e0b", orb3: "#06b6d4", accent: "from-pink-500 via-amber-400 to-cyan-400" },
+      "CLOSING": { orb1: "#e11d48", orb2: "#8b5cf6", orb3: "#10b981", accent: "from-rose-500 via-violet-500 to-emerald-400" }
+    };
+
+    // State
+    let currentIndex = 0;
+    let slideRemainingSec = 72;
+    let sessionElapsedSec = 0;
+    let timerRunning = false;
+    let timerInterval = null;
+    let notesVisible = false;
+
+    // DOM Elements
+    const slideCard = document.getElementById('slide-card');
+    const slideCounterBadge = document.getElementById('slide-counter-badge');
+    const chapterLabel = document.getElementById('chapter-label');
+    const slideCategoryText = document.getElementById('slide-category-text');
+    const slideTitle = document.getElementById('slide-title');
+    const slideObjective = document.getElementById('slide-objective');
+    const welcomeCoverView = document.getElementById('welcome-cover-view');
+    const standardSlideHeader = document.getElementById('standard-slide-header');
+    const slideContentGrid = document.getElementById('slide-content-grid');
+    const bulletsContainer = document.getElementById('bullets-container');
+    const imageContainer = document.getElementById('image-container');
+    const slideImage = document.getElementById('slide-image');
+    const imageCaptionLabel = document.getElementById('image-caption-label');
+    const imageSourceCredit = document.getElementById('image-source-credit');
+    const codeContainer = document.getElementById('code-container');
+    const slideCodeBlock = document.getElementById('slide-code-block');
+    const speakerNotesDrawer = document.getElementById('speaker-notes-drawer');
+    const speakerNotesText = document.getElementById('speaker-notes-text');
+    const progressBar = document.getElementById('progress-bar');
+    const slideScrubber = document.getElementById('slide-scrubber');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const cardAccentBar = document.getElementById('card-accent-bar');
+
+    // Timer DOM
+    const slideTimerDisplay = document.getElementById('slide-timer-display');
+    const sessionTimerDisplay = document.getElementById('session-timer-display');
+    const btnTimerToggle = document.getElementById('btn-timer-toggle');
+    const iconPlay = document.getElementById('icon-play');
+    const iconPause = document.getElementById('icon-pause');
+    const timerBtnText = document.getElementById('timer-btn-text');
+    const timerDot = document.getElementById('timer-dot');
+
+    // Format seconds into MM:SS
+    function formatTime(totalSec) {
+      const absSec = Math.abs(totalSec);
+      const m = String(Math.floor(absSec / 60)).padStart(2, '0');
+      const s = String(absSec % 60).padStart(2, '0');
+      return (totalSec < 0 ? '-' : '') + `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      slideTimerDisplay.textContent = formatTime(slideRemainingSec);
+      if (slideRemainingSec <= 10 && slideRemainingSec >= 0) {
+        slideTimerDisplay.className = "font-mono text-xs sm:text-sm font-bold text-amber-300";
+      } else if (slideRemainingSec < 0) {
+        slideTimerDisplay.className = "font-mono text-xs sm:text-sm font-bold text-rose-400";
+      } else {
+        slideTimerDisplay.className = "font-mono text-xs sm:text-sm font-bold text-emerald-300";
+      }
+      sessionTimerDisplay.textContent = `${formatTime(sessionElapsedSec)} / 60:00`;
+    }
+
+    function toggleTimer() {
+      timerRunning = !timerRunning;
+      if (timerRunning) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        timerBtnText.textContent = "Pause";
+        timerDot.classList.replace('bg-emerald-400', 'bg-rose-400');
+        timerInterval = setInterval(() => {
+          slideRemainingSec--;
+          sessionElapsedSec++;
+          updateTimerUI();
+        }, 1000);
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        timerBtnText.textContent = "Resume";
+        timerDot.classList.replace('bg-rose-400', 'bg-emerald-400');
+        clearInterval(timerInterval);
+      }
+    }
+
+    // Render Slide
+    function renderSlide(index, resetSlideClock = true) {
+      currentIndex = Math.max(0, Math.min(SLIDES.length - 1, index));
+      const slide = SLIDES[currentIndex];
+
+      if (resetSlideClock) {
+        slideRemainingSec = 72;
+        updateTimerUI();
+      }
+
+      // Retrigger smooth card animation
+      slideCard.classList.remove('slide-animate');
+      void slideCard.offsetWidth;
+      slideCard.classList.add('slide-animate');
+
+      // Update Dynamic Background Colors based on category
+      const theme = CATEGORY_THEMES[slide.category] || CATEGORY_THEMES["OPENING"];
+      document.getElementById('orb-1').style.backgroundColor = theme.orb1;
+      document.getElementById('orb-2').style.backgroundColor = theme.orb2;
+      document.getElementById('orb-3').style.backgroundColor = theme.orb3;
+      cardAccentBar.className = `absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${theme.accent} animate-gradient-x`;
+
+      // Header & Progress
+      slideCounterBadge.textContent = `${slide.num} / 50`;
+      chapterLabel.textContent = slide.chapter;
+      slideCategoryText.textContent = slide.category;
+
+      const isWelcomeSlide = currentIndex === 0;
+      welcomeCoverView.classList.toggle('hidden', !isWelcomeSlide);
+      standardSlideHeader.classList.toggle('hidden', isWelcomeSlide);
+      slideContentGrid.classList.toggle('hidden', isWelcomeSlide);
+
+      slideTitle.textContent = `${slide.num}. ${slide.title}`;
+      slideObjective.textContent = slide.objective;
+
+      const pct = ((currentIndex + 1) / SLIDES.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      slideScrubber.max = SLIDES.length - 1;
+      slideScrubber.value = currentIndex;
+
+      // Navigation states
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === SLIDES.length - 1;
+
+      // Layout adjustment for Code Example, Medium Diagram Image, or Full-width Bullets
+      if (slide.code) {
+        bulletsContainer.className = "lg:col-span-6 space-y-3 sm:space-y-3.5";
+        codeContainer.classList.remove('hidden');
+        imageContainer.classList.add('hidden');
+        slideCodeBlock.textContent = slide.code;
+      } else if (slide.image) {
+        bulletsContainer.className = "lg:col-span-6 space-y-3 sm:space-y-3.5";
+        imageContainer.classList.remove('hidden');
+        codeContainer.classList.add('hidden');
+        imageCaptionLabel.textContent = slide.image.caption;
+        imageSourceCredit.textContent = `Source: ${slide.image.source}`;
+        slideImage.alt = slide.image.caption;
+        slideImage.onerror = function() {
+          this.onerror = null;
+          this.src = `https://placehold.co/800x450/0f172a/38bdf8?text=${encodeURIComponent(slide.image.caption)}`;
+        };
+        slideImage.src = slide.image.url;
+      } else {
+        bulletsContainer.className = "lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4";
+        codeContainer.classList.add('hidden');
+        imageContainer.classList.add('hidden');
+      }
+
+      // Render animated bullets
+      bulletsContainer.innerHTML = '';
+      slide.bullets.forEach((bullet, idx) => {
+        const div = document.createElement('div');
+        div.style.animationDelay = `${idx * 65}ms`;
+        div.className = "bullet-item flex items-start gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-colors";
+        div.innerHTML = `
+          <span class="w-7 h-7 rounded-xl bg-gradient-to-br ${theme.accent} text-slate-950 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-md">
+            ${idx + 1}
+          </span>
+          <p class="text-sm sm:text-base lg:text-[17px] text-slate-100 leading-relaxed font-normal">${escapeHtml(bullet)}</p>
+        `;
+        bulletsContainer.appendChild(div);
+      });
+
+      // Speaker notes
+      speakerNotesText.textContent = slide.notes;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // Build 50-Slide Overview Grid
+    function buildOverviewGrid() {
+      const container = document.getElementById('grid-cards-container');
+      container.innerHTML = '';
+      SLIDES.forEach((s, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "text-left p-4 rounded-2xl glass-panel hover:border-fuchsia-400/60 hover:bg-white/10 transition flex flex-col justify-between gap-2 active:scale-95";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-400/30">${s.num}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${s.category}</span>
+          </div>
+          <h3 class="text-sm font-bold text-white line-clamp-2">${escapeHtml(s.title)}</h3>
+          <p class="text-xs text-slate-400 line-clamp-2">${escapeHtml(s.objective)}</p>
+        `;
+        btn.addEventListener('click', () => {
+          renderSlide(idx);
+          document.getElementById('grid-modal').classList.add('hidden');
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    // Interactive Controls
+    btnPrev.addEventListener('click', () => renderSlide(currentIndex - 1));
+    btnNext.addEventListener('click', () => renderSlide(currentIndex + 1));
+    document.getElementById('btn-start-presentation').addEventListener('click', () => renderSlide(1));
+    slideScrubber.addEventListener('input', (e) => renderSlide(parseInt(e.target.value, 10)));
+    btnTimerToggle.addEventListener('click', toggleTimer);
+
+    document.getElementById('btn-notes').addEventListener('click', () => {
+      notesVisible = !notesVisible;
+      speakerNotesDrawer.classList.toggle('hidden', !notesVisible);
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    document.getElementById('btn-grid').addEventListener('click', () => {
+      document.getElementById('grid-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-grid').addEventListener('click', () => {
+      document.getElementById('grid-modal').classList.add('hidden');
+    });
+
+    // Image Lightbox Modal handlers
+    function openImageLightbox() {
+      const slide = SLIDES[currentIndex];
+      if (!slide || !slide.image) return;
+      document.getElementById('modal-image-title').textContent = `${slide.num}. ${slide.image.caption}`;
+      document.getElementById('modal-image-source').textContent = `Source: ${slide.image.source} (${slide.image.url})`;
+      const previewImg = document.getElementById('modal-image-preview');
+      previewImg.src = slideImage.src;
+      previewImg.alt = slide.image.caption;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    slideImage.addEventListener('click', openImageLightbox);
+    document.getElementById('btn-zoom-image').addEventListener('click', openImageLightbox);
+    document.getElementById('btn-close-image-modal').addEventListener('click', () => {
+      document.getElementById('image-modal').classList.add('hidden');
+    });
+    document.getElementById('image-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'image-modal') {
+        document.getElementById('image-modal').classList.add('hidden');
+      }
+    });
+
+    // Copy code snippet using execCommand fallback
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      const code = slideCodeBlock.textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const toast = document.getElementById('toast');
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+    });
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        renderSlide(currentIndex + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        renderSlide(currentIndex - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        toggleTimer();
+      } else if (e.key.toLowerCase() === 'n') {
+        notesVisible = !notesVisible;
+        speakerNotesDrawer.classList.toggle('hidden', !notesVisible);
+      } else if (e.key.toLowerCase() === 'f') {
+        document.getElementById('btn-fullscreen').click();
+      } else if (e.key.toLowerCase() === 'g') {
+        document.getElementById('grid-modal').classList.toggle('hidden');
+      } else if (e.key === 'Escape') {
+        document.getElementById('grid-modal').classList.add('hidden');
+        document.getElementById('image-modal').classList.add('hidden');
+      }
+    });
+
+    // Mobile & Tablet Touch Swipe Gestures
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const stage = document.getElementById('slide-stage');
+
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) renderSlide(currentIndex + 1);
+        else renderSlide(currentIndex - 1);
+      }
+    }, { passive: true });
+
+    // Colorful Moving Network Particle Canvas Animation
+    function initParticleNetwork() {
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const colors = ['#f43f5e', '#d946ef', '#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'];
+      const count = Math.min(48, Math.floor((width * height) / 28000));
+      const nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.65,
+        vy: (Math.random() - 0.5) * 0.65,
+        r: Math.random() * 2.2 + 1.4,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fillStyle = a.color;
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < 145) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = `rgba(168, 85, 247, ${0.22 * (1 - dist / 145)})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initParticleNetwork();
+      buildOverviewGrid();
+      renderSlide(0);
+    });
+  </script>
+</body>
+</html>
